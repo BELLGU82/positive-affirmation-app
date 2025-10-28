@@ -1,0 +1,143 @@
+---
+alwaysApply: true
+---
+
+```markdown
+---
+description: "Root-level project definition and architecture for Positive Affirmation App"
+alwaysApply: true
+---
+
+# Positive Affirmation App - Workspace Overview
+
+## Project Identity
+
+- **Name:** Positive Affirmation App AI Personalized
+- **Type:** React Native Mobile App (iOS + Android)
+- **Approach:** Vibe-Coding + Iterative Development
+- **Timeline:** 8-week MVP sprint
+- **Status:** Active Development
+
+## Core Value Proposition
+
+"Your personal AI affirmation coach - affirmations that actually understand YOUR life and evolve with YOU."
+
+## Tech Stack
+
+- **Frontend:** React Native (Expo)
+- **Language:** TypeScript (strict mode)
+- **Styling:** NativeWind (Tailwind for RN) / StyleSheet
+- **State:** Context API + custom hooks (no Redux unless needed)
+- **Navigation:** React Navigation v6
+- **Backend:** Supabase (PostgreSQL + Auth + Storage)
+- **AI:** OpenAI GPT-4 (via OpenRouter)
+- **Voice:** ElevenLabs API (voice synthesis + cloning)
+- **Deployment:** Expo EAS Build
+
+## Project Structure
+```
+
+positive-affirmation-app/
+
+├── .cursor/
+
+│ └── rules/ # Project-specific Cursor rules
+
+├── src/
+
+│ ├── components/ # Reusable UI components
+
+│ │ ├── common/ # Generic components (Button, Input, Card)
+
+│ │ └── features/ # Feature-specific components
+
+│ ├── screens/ # Screen components
+
+│ │ ├── OnboardingScreen/
+
+│ │ ├── HomeScreen/
+
+│ │ ├── PlayerScreen/
+
+│ │ └── ProfileScreen/
+
+│ ├── navigation/ # React Navigation setup
+
+│ ├── hooks/ # Custom React hooks
+
+│ ├── services/ # API calls, AI logic
+
+│ │ ├── supabase.ts # Supabase client
+
+│ │ ├── openai.ts # OpenAI integration
+
+│ │ └── elevenlabs.ts # Voice synthesis
+
+│ ├── utils/ # Helper functions
+
+│ ├── types/ # TypeScript type definitions
+
+│ ├── constants/ # App constants, colors, etc.
+
+│ └── App.tsx # Root component
+
+├── assets/ # Images, fonts, audio
+
+├── .env # Environment variables (NOT in Git)
+
+├── .env.example # Template for .env
+
+├── app.json # Expo config
+
+├── package.json
+
+├── tsconfig.json
+
+└── [README.md](http://README.md)
+
+```
+
+## Key Constraints
+1. **Vibe-Coding Principles:**
+   - Work in small, iterative steps
+   - Test after every change
+   - Commit working code frequently
+   - 3-Strike Rule: stop after 3 failed attempts
+
+2. **Performance:**
+   - Keep components under 200 lines
+   - Lazy load screens where possible
+   - Cache AI-generated affirmations (24h)
+   - Optimize images with Expo's asset system
+
+3. **Security:**
+   - All API keys in .env (never in code)
+   - Row Level Security on Supabase
+   - Validate user input
+   - Secure voice recordings storage
+
+4. **User Experience:**
+   - Minimal onboarding (can skip after Q2)
+   - Offline support for cached affirmations
+   - Loading states for all async operations
+   - Error recovery with user-friendly messages
+
+## Current Phase
+**Sprint 1: Foundation (Week 1-2)**
+- [ ] Project setup (Expo + Supabase)
+- [ ] Onboarding flow (4 questions)
+- [ ] AI affirmation generation
+- [ ] Voice setup (optional)
+
+## Success Metrics (MVP)
+- 500+ downloads in first 30 days
+- 60%+ onboarding completion
+- 40%+ Day 1 retention
+- 5+ affirmations played per first session
+
+## Important Files
+- `src/services/supabase.ts` - Database client
+- `src/services/openai.ts` - AI generation
+- `src/types/database.types.ts` - Supabase types
+- `app.json` - Expo configuration
+```

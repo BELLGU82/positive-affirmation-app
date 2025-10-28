@@ -1,0 +1,305 @@
+---
+alwaysApply: true
+---
+
+```markdown
+---
+description: "React Native + Expo best practices and patterns"
+globs: ["**/*.{tsx,ts,jsx,js}"]
+---
+
+# React Native Best Practices
+
+## Code Style & Structure
+
+### Component Structure
+```
+
+// 1. Imports (grouped: React, third-party, local)
+
+import React, { useState, useEffect } from 'react'
+
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+
+import { useNavigation } from '@react-navigation/native'
+
+import { Button } from '@/components/common'
+
+import { useAffirmations } from '@/hooks'
+
+import type { Affirmation } from '@/types'
+
+// 2. Types/Interfaces
+
+interface AffirmationCardProps {
+
+affirmation: Affirmation
+
+onPlay: (id: string) => void
+
+onFavorite: (id: string) => void
+
+}
+
+// 3. Component
+
+export default function AffirmationCard({
+
+affirmation,
+
+onPlay,
+
+onFavorite
+
+}: AffirmationCardProps) {
+
+// 3a. State
+
+const [isPlaying, setIsPlaying] = useState(false)
+
+// 3b. Hooks
+
+const navigation = useNavigation()
+
+// 3c. Effects
+
+useEffect(() => {
+
+// cleanup logic
+
+}, [])
+
+// 3d. Handlers
+
+const handlePress = () => {
+
+onPlay([affirmation.id](http://affirmation.id))
+
+setIsPlaying(true)
+
+}
+
+// 3e. Render
+
+return (
+
+<View style={styles.container}>
+
+<Text style={styles.text}>{affirmation.text}</Text>
+
+<Button onPress={handlePress} loading={isPlaying}>
+
+Play
+
+</Button>
+
+</View>
+
+)
+
+}
+
+// 4. Styles (at bottom)
+
+const styles = StyleSheet.create({
+
+container: {
+
+padding: 16,
+
+backgroundColor: '#fff',
+
+borderRadius: 12,
+
+},
+
+text: {
+
+fontSize: 16,
+
+color: '#333',
+
+},
+
+})
+
+```
+
+### Naming Conventions
+- **Components:** PascalCase (`AffirmationCard.tsx`)
+- **Hooks:** camelCase with `use` prefix (`useAffirmations.ts`)
+- **Utils:** camelCase (`formatDate.ts`)
+- **Types:** PascalCase (`Affirmation`, `UserProfile`)
+- **Constants:** SCREAMING_SNAKE_CASE (`API_BASE_URL`)
+- **Props interfaces:** `{ComponentName}Props`
+
+### Component Guidelines
+1. **Functional components only** - no class components
+2. **One component per file** (except small subcomponents)
+3. **Export default** for main component
+4. **Props interface** always defined, even for simple components
+5. **Hooks before handlers** in component body
+6. **Early returns** for loading/error states
+7. **StyleSheet at bottom** of file
+
+### State Management
+- Use `useState` for component-local state
+- Use Context API for shared state (auth, theme)
+- Custom hooks for reusable logic
+- Avoid prop drilling (max 2 levels)
+
+### Styling
+- Use StyleSheet.create() for styles
+- Define styles at bottom of file
+- Use consistent spacing (4, 8, 12, 16, 24, 32)
+- Colors from constants file
+- Responsive with Dimensions API if needed
+
+### Async/Await Pattern
+```
+
+const fetchAffirmations = async () => {
+
+setLoading(true)
+
+setError(null)
+
+try {
+
+const data = await supabase
+
+.from('affirmations')
+
+.select('\*')
+
+.eq('user_id', userId)
+
+if (data.error) throw data.error
+
+setAffirmations([data.data](http://data.data))
+
+} catch (err) {
+
+console.error('Failed to fetch affirmations:', err)
+
+setError('Could not load affirmations. Please try again.')
+
+} finally {
+
+setLoading(false)
+
+}
+
+}
+
+```
+
+### Navigation
+```
+
+// Use typed navigation
+
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+
+import type { RootStackParamList } from '@/navigation/types'
+
+type ProfileScreenNavigationProp = NativeStackNavigationProp<
+
+RootStackParamList,
+
+'Profile'
+
+>
+
+const navigation = useNavigation<ProfileScreenNavigationProp>()
+
+navigation.navigate('Player', { affirmationId: '123' })
+
+```
+
+### Error Boundaries
+- Wrap screens in error boundaries
+- Show user-friendly error messages
+- Provide recovery actions ("Try again" button)
+
+### Performance
+- Use `React.memo()` for expensive components
+- `useMemo()` for expensive calculations
+- `useCallback()` for functions passed as props
+- FlatList for long lists (not ScrollView)
+- Image optimization with Expo's Image component
+
+### Testing
+- Test user flows, not implementation
+- Use React Native Testing Library
+- Mock external dependencies (Supabase, OpenAI)
+
+## Common Patterns
+
+### Loading State
+```
+
+if (loading) {
+
+return <LoadingSpinner />
+
+}
+
+if (error) {
+
+return <ErrorMessage message={error} onRetry={fetchData} />
+
+}
+
+if (!data || data.length === 0) {
+
+return <EmptyState message="No affirmations yet" />
+
+}
+
+return <ContentView data={data} />
+
+```
+
+### Custom Hook
+```
+
+export function useAffirmations(userId: string) {
+
+const [affirmations, setAffirmations] = useState<Affirmation[]>([])
+
+const [loading, setLoading] = useState(true)
+
+const [error, setError] = useState<string | null>(null)
+
+useEffect(() => {
+
+fetchAffirmations()
+
+}, [userId])
+
+const fetchAffirmations = async () => {
+
+// ... fetch logic
+
+}
+
+const generateNew = async () => {
+
+// ... generation logic
+
+}
+
+return { affirmations, loading, error, generateNew }
+
+}
+
+```
+
+## Expo-Specific
+- Use Expo's managed workflow (not bare)
+- expo-av for audio playback
+- expo-notifications for push notifications
+- expo-secure-store for sensitive data
+- EAS Build for production builds
+```

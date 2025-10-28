@@ -1,0 +1,232 @@
+---
+alwaysApply: true
+---
+
+```markdown
+---
+description: "Vibe-Coding workflow and principles - iterative development approach"
+alwaysApply: true
+---
+
+# Vibe-Coding Principles
+
+## Core Philosophy
+
+### 1. Iterate, Don't Perfect
+
+- **First pass:** Get it working
+- **Second pass:** Make it clean
+- **Third pass:** Make it fast
+- **Never:** Try to perfect on first attempt
+
+### 2. Small, Testable Steps
+
+**DO:**
+```
+
+1. Create OnboardingScreen skeleton → Test → Commit
+2. Add first question UI → Test → Commit
+3. Connect to state → Test → Commit
+4. Add navigation to next question → Test → Commit
+
+```
+
+**DON'T:**
+```
+
+1. Build entire onboarding flow in one go → Test at the end → Everything breaks
+
+```
+
+### 3. The 3-Strike Rule
+If a solution doesn't work after 3 attempts:
+1. **Stop** trying the same approach
+2. **Save** what's working to a separate branch
+3. **Start fresh** conversation with new approach
+4. **Or:** Ask me to rethink the problem
+
+Example:
+```
+
+Attempt 1: AI generation with prompt A → Fails
+
+Attempt 2: Refined prompt B → Fails
+
+Attempt 3: Different approach C → Still fails
+
+→ STOP. Start new chat. Try completely different angle.
+
+```
+
+### 4. Context is King
+**Always reference files explicitly:**
+- ✅ "Looking at @src/screens/HomeScreen.tsx"
+- ✅ "Based on the schema in @src/types/database.types.ts"
+- ❌ "Looking at the home screen code" (which one?)
+
+**Update [context.md](http://context.md) after major changes:**
+```
+
+## Current Goal (Updated 27/10)
+
+Implementing voice cloning integration with ElevenLabs.
+
+Completed: Onboarding, AI generation.
+
+Next: Player screen with audio playback.
+
+```
+
+### 5. Git as Checkpoint System
+**Commit after every working feature:**
+```
+
+git add .
+
+git commit -m "feat: add onboarding questionnaire with 4 questions"
+
+git push
+
+```
+
+**If something breaks:**
+```
+
+git checkout -b experiment/new-approach
+
+# Try new thing
+
+# If works: merge
+
+# If not: delete branch, back to main
+
+```
+
+## Workflow Pattern
+
+### Starting a New Feature
+```
+
+1. **Clarify scope:**
+
+   "I want to build X. It should do Y. MVP version, no Z."
+
+2. **Break into phases:**
+
+   Phase 1: UI skeleton
+
+   Phase 2: State management
+
+   Phase 3: API integration
+
+   Phase 4: Polish & error handling
+
+3. **Start with Phase 1:**
+
+   Build → Test → Commit → Move to Phase 2
+
+```
+
+### When Stuck
+```
+
+**If bug after 10 minutes:**
+
+- Paste error message
+- Show relevant code (@file)
+- Ask for 2-3 alternative approaches
+
+**If design decision unclear:**
+
+- Show 2 options
+- Ask which aligns better with PRD
+- Decide quickly, iterate later
+
+```
+
+### Code Review Checklist
+Before committing:
+- [ ] Does it work? (tested manually)
+- [ ] Are there console errors?
+- [ ] Loading/error states included?
+- [ ] TypeScript types correct?
+- [ ] No hardcoded values (use constants)
+- [ ] No secrets in code (check .env)
+
+## AI Interaction Guidelines
+
+### When Generating Code
+1. **Start with file structure** (don't write full code immediately)
+2. **Show one component at a time** (not entire screen)
+3. **Explain the approach** before coding
+4. **Point out potential issues** upfront
+
+### When Debugging
+1. **Reproduce the error** (what steps?)
+2. **Show error message** (full stack trace)
+3. **Check recent changes** (git diff)
+4. **Try simplest fix first** (not refactor)
+
+### Communication
+- **"תמשיכי"** = Continue with current approach
+- **"עצרי"** = Stop, wait for new instruction
+- **"תחשבי על זה"** = Think through problem, explain reasoning
+- **"תראי לי אופציות"** = Show 2-3 alternatives, don't implement yet
+
+## Sprint Workflow
+
+### Weekly Cycle
+```
+
+**Monday:** Plan week, define 3-5 features
+
+**Tue-Thu:** Build features (one per day)
+
+**Friday:** Testing, bug fixes, polish
+
+**Weekend:** Optional - new experiments
+
+**Daily:**
+
+- Morning: Review yesterday's code
+- Build 1-2 features
+- Evening: Commit, update project notes
+
+```
+
+### Feature Completion Checklist
+- [ ] Core functionality works
+- [ ] Manual testing done (happy path + 2 edge cases)
+- [ ] Loading/error states
+- [ ] Git commit with clear message
+- [ ] Screenshot/video if UI (for reference)
+- [ ] Quick note in project log
+
+## Common Pitfalls (Avoid These)
+
+❌ **Trying to build everything in one prompt**
+✅ Build one component, test, iterate
+
+❌ **Not testing after each change**
+✅ Run app after every 5-10 lines of code
+
+❌ **Accepting AI code without reading it**
+✅ Skim the diff, understand what changed
+
+❌ **Continuing same approach when stuck**
+✅ 3-Strike Rule → new approach
+
+❌ **No git commits "until feature is perfect"**
+✅ Commit working code, even if not perfect
+
+❌ **Vague prompts: "make it better"**
+✅ Specific: "reduce padding on card by 8px"
+
+## Remember
+> "The code doesn't have to be perfect to be valuable.<br>
+> Working > Perfect.<br>
+> Shipped > Polished.<br>
+> Learned > Planned."
+
+**Goal:** Ship MVP in 8 weeks, not build perfect app in 6 months.
+```

@@ -61,7 +61,11 @@ export const colors = {
     secondary: "#6b7280",
     tertiary: "#9ca3af",
     inverse: "#ffffff",
+    white: "#ffffff",
   },
+
+  // Border colors
+  border: "#e5e7eb",
 } as const;
 
 export type ColorKey = keyof typeof colors;

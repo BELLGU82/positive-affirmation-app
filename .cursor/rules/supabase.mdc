@@ -1,0 +1,460 @@
+---
+alwaysApply: true
+---
+
+```markdown
+---
+description: "Supabase integration patterns and database guidelines"
+globs: ["**/services/supabase.ts", "**/services/database.ts", "**/*.sql"]
+---
+
+# Supabase Integration Guidelines
+
+## Database Schema (Reference)
+```
+
+-- users
+
+CREATE TABLE users (
+
+id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+email TEXT UNIQUE NOT NULL,
+
+name TEXT,
+
+created_at TIMESTAMP DEFAULT NOW(),
+
+subscription_tier TEXT DEFAULT 'free',
+
+voice_preference TEXT,
+
+onboarding_completed BOOLEAN DEFAULT false
+
+);
+
+-- user_profile
+
+CREATE TABLE user_profile (
+
+id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+
+background TEXT,
+
+goals TEXT[],
+
+challenges TEXT[],
+
+life_areas TEXT[],
+
+tone_preference TEXT,
+
+updated_at TIMESTAMP DEFAULT NOW()
+
+);
+
+-- affirmations
+
+CREATE TABLE affirmations (
+
+id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+
+text TEXT NOT NULL,
+
+generated_by TEXT DEFAULT 'ai',
+
+voice_url TEXT,
+
+category TEXT,
+
+favorited BOOLEAN DEFAULT false,
+
+plays_count INT DEFAULT 0,
+
+created_at TIMESTAMP DEFAULT NOW()
+
+);
+
+-- daily_sessions
+
+CREATE TABLE daily_sessions (
+
+id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+
+affirmations_played TEXT[],
+
+duration_seconds INT,
+
+mood_before TEXT,
+
+mood_after TEXT,
+
+created_at TIMESTAMP DEFAULT NOW()
+
+);
+
+```
+
+## Client Setup
+
+```
+
+// src/services/supabase.ts
+
+import { createClient } from '@supabase/supabase-js'
+
+import type { Database } from '@/types/database.types'
+
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!
+
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!
+
+export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey)
+
+```
+
+## Query Patterns
+
+### Basic CRUD
+
+```
+
+// CREATE
+
+const { data, error } = await supabase
+
+.from('affirmations')
+
+.insert({
+
+user_id: userId,
+
+text: 'I am capable and confident',
+
+category: 'confidence'
+
+})
+
+.select()
+
+.single()
+
+if (error) throw error
+
+return data
+
+// READ
+
+const { data, error } = await supabase
+
+.from('affirmations')
+
+.select('\*')
+
+.eq('user_id', userId)
+
+.order('created_at', { ascending: false })
+
+.limit(10)
+
+// UPDATE
+
+const { error } = await supabase
+
+.from('affirmations')
+
+.update({ favorited: true })
+
+.eq('id', affirmationId)
+
+// DELETE
+
+const { error } = await supabase
+
+.from('affirmations')
+
+.delete()
+
+.eq('id', affirmationId)
+
+```
+
+### Joins
+
+```
+
+const { data, error } = await supabase
+
+.from('daily_sessions')
+
+.select(`
+
+\*,
+
+user:users(\*)
+
+`)
+
+.eq('user_id', userId)
+
+.gte('created_at', startOfWeek)
+
+```
+
+### Real-time Subscriptions
+
+```
+
+// Subscribe to new affirmations
+
+const subscription = supabase
+
+.channel('affirmations-channel')
+
+.on(
+
+'postgres_changes',
+
+{
+
+event: 'INSERT',
+
+schema: 'public',
+
+table: 'affirmations',
+
+filter: `user_id=eq.${userId}`
+
+},
+
+(payload) => {
+
+console.log('New affirmation:', [payload.new](http://payload.new))
+
+setAffirmations(prev => [[payload.new](http://payload.new), ...prev])
+
+}
+
+)
+
+.subscribe()
+
+// Cleanup
+
+return () => {
+
+subscription.unsubscribe()
+
+}
+
+```
+
+## Authentication
+
+```
+
+// Sign up
+
+const { data, error } = await supabase.auth.signUp({
+
+email: '[user@example.com](mailto:user@example.com)',
+
+password: 'password123'
+
+})
+
+// Sign in
+
+const { data, error } = await supabase.auth.signInWithPassword({
+
+email: '[user@example.com](mailto:user@example.com)',
+
+password: 'password123'
+
+})
+
+// Get current user
+
+const { data: { user } } = await supabase.auth.getUser()
+
+// Sign out
+
+await supabase.auth.signOut()
+
+// Listen to auth changes
+
+supabase.auth.onAuthStateChange((event, session) => {
+
+if (event === 'SIGNED_IN') {
+
+// Navigate to home
+
+} else if (event === 'SIGNED_OUT') {
+
+// Navigate to login
+
+}
+
+})
+
+```
+
+## Storage (Voice Files)
+
+```
+
+// Upload voice recording
+
+const filePath = `voice/${userId}/${[Date.now](http://Date.now)()}.m4a`
+
+const { data, error } = await [supabase.storage](http://supabase.storage)
+
+.from('voice-recordings')
+
+.upload(filePath, audioBlob, {
+
+contentType: 'audio/m4a'
+
+})
+
+// Get public URL
+
+const { data: { publicUrl } } = [supabase.storage](http://supabase.storage)
+
+.from('voice-recordings')
+
+.getPublicUrl(filePath)
+
+// Download file
+
+const { data, error } = await [supabase.storage](http://supabase.storage)
+
+.from('voice-recordings')
+
+.download(filePath)
+
+```
+
+## Error Handling
+
+```
+
+try {
+
+const { data, error } = await supabase
+
+.from('affirmations')
+
+.select('\*')
+
+if (error) {
+
+// Supabase error
+
+console.error('Supabase error:', error.message)
+
+throw new Error('Failed to fetch affirmations')
+
+}
+
+return data
+
+} catch (err) {
+
+// Network or other error
+
+console.error('Unexpected error:', err)
+
+throw err
+
+}
+
+```
+
+## Row Level Security (RLS)
+
+```
+
+-- Enable RLS
+
+ALTER TABLE affirmations ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Users can only see their own affirmations
+
+CREATE POLICY "Users can view own affirmations"
+
+ON affirmations
+
+FOR SELECT
+
+USING (auth.uid() = user_id);
+
+-- Policy: Users can insert own affirmations
+
+CREATE POLICY "Users can insert own affirmations"
+
+ON affirmations
+
+FOR INSERT
+
+WITH CHECK (auth.uid() = user_id);
+
+-- Policy: Users can update own affirmations
+
+CREATE POLICY "Users can update own affirmations"
+
+ON affirmations
+
+FOR UPDATE
+
+USING (auth.uid() = user_id);
+
+```
+
+## Type Generation
+
+```
+
+# Generate TypeScript types from Supabase
+
+npx supabase gen types typescript --project-id YOUR_PROJECT_ID > src/types/database.types.ts
+
+```
+
+## Best Practices
+
+1. **Always use typed client** with Database type
+2. **Check for errors** on every query
+3. **Use .select()** to get data after insert/update
+4. **Implement RLS** on all tables
+5. **Cache frequently accessed data** (user profile)
+6. **Use storage for files only** (not base64 in DB)
+7. **Clean up subscriptions** in useEffect cleanup
+8. **Test with actual Supabase errors** (not just happy path)
+
+## Environment Variables
+
+```
+
+# .env
+
+EXPO_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
+
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+
+# .env.example (commit this)
+
+EXPO_PUBLIC_SUPABASE_URL=
+
+EXPO_PUBLIC_SUPABASE_ANON_KEY=
+
+```
+
+**Never commit .env to Git!**
+```

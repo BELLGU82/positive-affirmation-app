@@ -1,0 +1,9 @@
+ב-Simulator iOS:
+   npm run ios
+ב-Android Emulator:
+   npm run android
+ב-Web Browser:
+   npm run web
+ב-Expo Go (על הטלפון):
+פתח את Expo Go
+סרוק את ה-QR code מהטרמינל   npm run web
