@@ -5,12 +5,12 @@ export const spacing = {
   md: 12,
   lg: 16,
   xl: 20,
-  '2xl': 24,
-  '3xl': 32,
-  '4xl': 40,
-  '5xl': 48,
-  '6xl': 64,
-} as const
+  "2xl": 24,
+  "3xl": 32,
+  "4xl": 40,
+  "5xl": 48,
+  "6xl": 64,
+} as const;
 
 // Border radius values
 export const borderRadius = {
@@ -19,10 +19,10 @@ export const borderRadius = {
   md: 8,
   lg: 12,
   xl: 16,
-  '2xl': 20,
-  '3xl': 24,
+  "2xl": 20,
+  "3xl": 24,
   full: 9999,
-} as const
+} as const;
 
 // Font sizes
 export const fontSize = {
@@ -31,20 +31,20 @@ export const fontSize = {
   base: 16,
   lg: 18,
   xl: 20,
-  '2xl': 24,
-  '3xl': 30,
-  '4xl': 36,
-  '5xl': 48,
-  '6xl': 60,
-} as const
+  "2xl": 24,
+  "3xl": 30,
+  "4xl": 36,
+  "5xl": 48,
+  "6xl": 60,
+} as const;
 
 // Font weights
 export const fontWeight = {
-  normal: '400',
-  medium: '500',
-  semibold: '600',
-  bold: '700',
-} as const
+  normal: "400",
+  medium: "500",
+  semibold: "600",
+  bold: "700",
+} as const;
 
 // Line heights
 export const lineHeight = {
@@ -53,10 +53,10 @@ export const lineHeight = {
   normal: 1.5,
   relaxed: 1.625,
   loose: 2,
-} as const
+} as const;
 
-export type SpacingKey = keyof typeof spacing
-export type BorderRadiusKey = keyof typeof borderRadius
-export type FontSizeKey = keyof typeof fontSize
-export type FontWeightKey = keyof typeof fontWeight
-export type LineHeightKey = keyof typeof lineHeight
+export type SpacingKey = keyof typeof spacing;
+export type BorderRadiusKey = keyof typeof borderRadius;
+export type FontSizeKey = keyof typeof fontSize;
+export type FontWeightKey = keyof typeof fontWeight;
+export type LineHeightKey = keyof typeof lineHeight;
